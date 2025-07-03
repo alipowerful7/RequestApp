@@ -22,4 +22,14 @@ class WebsiteRepository implements WebsiteRepositoryInterface
             'updated_at' => now(),
         );
     }
+
+    public function getAllWebsites(): array
+    {
+        return $this->websiteModel->get()->toArray();
+    }
+
+    public function deleteWebsite(string $id): bool
+    {
+        return $this->websiteModel->where('id', $id)->delete();
+    }
 }

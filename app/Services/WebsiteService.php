@@ -22,4 +22,22 @@ class WebsiteService
             'updated_at' => now(),
         ]);
     }
+
+
+    public function getAllWebsites(): array
+    {
+        return $this->websiteRepository->getAllWebsites();
+    }
+
+
+    public function deleteWebsite(string $id): bool
+    {
+        return $this->websiteRepository->deleteWebsite($id);
+    }
+
+
+    public function sendRequest()
+    {
+        //
+    }
 }
