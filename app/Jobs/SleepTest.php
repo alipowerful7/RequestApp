@@ -28,9 +28,9 @@ class SleepTest implements ShouldQueue
      */
     public function handle(): int
     {
-        Log::info('start');
+        Log::info("start");
         sleep(5);
-        Log::info('end');
+        Log::info("end");
         return 5;
     }
 }

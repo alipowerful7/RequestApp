@@ -82,10 +82,11 @@ class WebsiteController extends Controller
 
     public function sendRequest()
     {
-        Bus::batch([
-            new SleepTest(),
-            new SleepTest2(),
-        ])->dispatchAfterResponse();
+        $i = 1;
+        while ($i <= 3) {
+            SleepTest::dispatch();
+            $i++;
+        }
 
         return response()->json([
             'success' => 'Ok!',
