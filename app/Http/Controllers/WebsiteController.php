@@ -3,11 +3,11 @@
 namespace App\Http\Controllers;
 
 use App\Http\Requests\Website\PostWebsiteRequest;
-use App\Jobs\SleepTest;
-use App\Jobs\SleepTest2;
 use App\Services\WebsiteService;
+use GuzzleHttp\Client;
+use GuzzleHttp\Promise\Utils;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Bus;
+use Illuminate\Support\Facades\Log;
 use Symfony\Component\HttpFoundation\Response;
 
 class WebsiteController extends Controller
@@ -80,16 +80,52 @@ class WebsiteController extends Controller
     }
 
 
-    public function sendRequest()
+    public function sendRequest(): Response
     {
-        $i = 1;
-        while ($i <= 3) {
-            SleepTest::dispatch();
-            $i++;
+        $start = microtime(true);
+
+        $client = new Client();
+        $promises = [];
+        $results = [];
+
+        $websites = $this->websiteService->getAllWebsites();
+
+        foreach ($websites as $website) {
+            $url = $website->url;
+
+            Log::info("🌐 start ({$url}) at " . now());
+
+            $promises[] = $client->getAsync($url, [
+                'verify' => false
+            ])->then(
+                function ($response) use (&$results, $url) {
+                    $results[$url] = [
+                        'status' => $response->getStatusCode(),
+                        'reason' => $response->getReasonPhrase(),
+                    ];
+
+                    Log::info("✅ end ({$url}) at " . now());
+                },
+                function ($error) use (&$results, $url) {
+                    $results[$url] = [
+                        'error' => $error->getMessage(),
+                    ];
+
+                    Log::error("❌ fail ({$url}): " . $error->getMessage());
+                }
+            );
         }
 
+        Utils::settle($promises)->wait();
+        $end = microtime(true);
+        $duration = round($end - $start, 2);
+
+        Log::info("✅ All done in {$duration} seconds.");
+
         return response()->json([
-            'success' => 'Ok!',
+            'message' => 'Done!',
+            'duration' => $duration,
+            'responses' => $results,
         ]);
     }
 }

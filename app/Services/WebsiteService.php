@@ -3,6 +3,7 @@
 namespace App\Services;
 
 use App\Repositories\Website\WebsiteRepositoryInterface;
+use Illuminate\Support\Collection;
 
 class WebsiteService
 {
@@ -24,7 +25,7 @@ class WebsiteService
     }
 
 
-    public function getAllWebsites(): array
+    public function getAllWebsites(): Collection
     {
         return $this->websiteRepository->getAllWebsites();
     }

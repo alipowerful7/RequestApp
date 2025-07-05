@@ -2,6 +2,7 @@
 
 
 use App\Models\Website;
+use Illuminate\Support\Collection;
 
 class WebsiteRepository implements WebsiteRepositoryInterface
 {
@@ -23,9 +24,9 @@ class WebsiteRepository implements WebsiteRepositoryInterface
         );
     }
 
-    public function getAllWebsites(): array
+    public function getAllWebsites(): Collection
     {
-        return $this->websiteModel->get()->toArray();
+        return $this->websiteModel->get();
     }
 
     public function deleteWebsite(string $id): bool
