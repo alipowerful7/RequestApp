@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Http\Requests\Website\PostWebsiteRequest;
+use App\Jobs\CalculatingAverage;
 use App\Services\WebsiteService;
 use GuzzleHttp\Client;
 use GuzzleHttp\Promise\Utils;
@@ -36,6 +37,7 @@ class WebsiteController extends Controller
     public function store(PostWebsiteRequest $request): Response
     {
         $website = $this->websiteService->createWebsite($request->validated());
+        CalculatingAverage::dispatch($website);
 
         return response()->json([
             'success' => 'true',
