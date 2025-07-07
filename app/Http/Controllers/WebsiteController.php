@@ -3,7 +3,6 @@
 namespace App\Http\Controllers;
 
 use App\Http\Requests\Website\PostWebsiteRequest;
-use App\Jobs\CalculatingAverage;
 use App\Services\WebsiteService;
 use GuzzleHttp\Client;
 use GuzzleHttp\Promise\Utils;
@@ -37,7 +36,6 @@ class WebsiteController extends Controller
     public function store(PostWebsiteRequest $request): Response
     {
         $website = $this->websiteService->createWebsite($request->validated());
-        CalculatingAverage::dispatch($website);
 
         return response()->json([
             'success' => 'true',
@@ -84,50 +82,49 @@ class WebsiteController extends Controller
 
     public function sendRequest(): Response
     {
-        $start = microtime(true);
-
         $client = new Client();
         $promises = [];
-        $results = [];
+        $responses = [];
+
 
         $websites = $this->websiteService->getAllWebsites();
+
+        $startTime = microtime(true);
+
+        dd($startTime);
 
         foreach ($websites as $website) {
             $url = $website->url;
 
-            Log::info("🌐 start ({$url}) at " . now());
-
             $promises[] = $client->getAsync($url, [
                 'verify' => false
             ])->then(
-                function ($response) use (&$results, $url) {
-                    $results[$url] = [
-                        'status' => $response->getStatusCode(),
-                        'reason' => $response->getReasonPhrase(),
-                    ];
-
-                    Log::info("✅ end ({$url}) at " . now());
+                function ($response) use (&$responses, $url) {
+                    $responses[$url] = json_decode($response->getBody());
+//                    $responses[$url] = $response->getStatusCode();
                 },
-                function ($error) use (&$results, $url) {
-                    $results[$url] = [
-                        'error' => $error->getMessage(),
-                    ];
-
-                    Log::error("❌ fail ({$url}): " . $error->getMessage());
+                function ($error) use ($url) {
+                    Log::info("{$error} in url: {$url}");
                 }
             );
         }
 
-        Utils::settle($promises)->wait();
-        $end = microtime(true);
-        $duration = round($end - $start, 2);
 
-        Log::info("✅ All done in {$duration} seconds.");
+//        for ($i = 1; $i <= 10; $i++) {
+//            $promises[] = $client->getAsync("http://jsonplaceholder.typicode.com/posts/{$i}")->then(
+//                function ($response) use (&$responses, $i) {
+//                    $responses[$i] = json_decode($response->getBody());
+//                }
+//            );
+//        }
+
+        Utils::settle($promises)->wait();
+
 
         return response()->json([
-            'message' => 'Done!',
-            'duration' => $duration,
-            'responses' => $results,
-        ]);
+            'success' => 'true',
+            'message' => 'All Ok!',
+            'data' => $responses,
+        ], 200);
     }
 }

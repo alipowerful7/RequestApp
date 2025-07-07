@@ -26,7 +26,7 @@ class WebsiteRepository implements WebsiteRepositoryInterface
 
     public function getAllWebsites(): Collection
     {
-        return $this->websiteModel->get();
+        return $this->websiteModel->where('is_active', true)->get();
     }
 
     public function deleteWebsite(string $id): bool
