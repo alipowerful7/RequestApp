@@ -37,8 +37,8 @@ class WebsiteService
     }
 
 
-    public function sendRequest()
+    public function getAverageResponse(string $url): int
     {
-        //
+
     }
 }

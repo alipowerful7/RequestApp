@@ -37,6 +37,8 @@ class WebsiteController extends Controller
     {
         $website = $this->websiteService->createWebsite($request->validated());
 
+
+
         return response()->json([
             'success' => 'true',
             'message' => 'Website created successfully',
@@ -89,9 +91,6 @@ class WebsiteController extends Controller
 
         $websites = $this->websiteService->getAllWebsites();
 
-        $startTime = microtime(true);
-
-        dd($startTime);
 
         foreach ($websites as $website) {
             $url = $website->url;
@@ -119,7 +118,6 @@ class WebsiteController extends Controller
 //        }
 
         Utils::settle($promises)->wait();
-
 
         return response()->json([
             'success' => 'true',
