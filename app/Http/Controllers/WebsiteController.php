@@ -36,7 +36,7 @@ class WebsiteController extends Controller
     public function store(PostWebsiteRequest $request): Response
     {
         $website = $this->websiteService->createWebsite($request->validated());
-
+        $this->websiteService->setAverageResponse($website['url']);
 
 
         return response()->json([
@@ -89,8 +89,7 @@ class WebsiteController extends Controller
         $responses = [];
 
 
-        $websites = $this->websiteService->getAllWebsites();
-
+        $websites = $this->websiteService->getAvailableWebsites();
 
         foreach ($websites as $website) {
             $url = $website->url;

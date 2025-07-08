@@ -3,7 +3,10 @@
 namespace App\Services;
 
 use App\Repositories\Website\WebsiteRepositoryInterface;
+use GuzzleHttp\Client;
+use GuzzleHttp\Promise\Utils;
 use Illuminate\Support\Collection;
+use Illuminate\Support\Facades\Log;
 
 class WebsiteService
 {
@@ -25,6 +28,18 @@ class WebsiteService
     }
 
 
+    public function getAvailableWebsites(): Collection
+    {
+        return $this->websiteRepository->getAvailableWebsites();
+    }
+
+
+    public function getUnAvailableWebsites(): Collection
+    {
+        return $this->websiteRepository->getUnAvailableWebsites();
+    }
+
+
     public function getAllWebsites(): Collection
     {
         return $this->websiteRepository->getAllWebsites();
@@ -37,8 +52,68 @@ class WebsiteService
     }
 
 
+    public function updateIsActive(string $url, bool $status): void
+    {
+        $this->websiteRepository->updateIsActive($url, $status);
+    }
+
+
+    public function setAverageResponse(string $url): void
+    {
+        $client = new Client();
+        $promises = [];
+        $responses = [];
+        $times = [];
+
+        for ($i = 1; $i <= 10; $i++) {
+            $startTime = time();
+            $promises[] = $client->getAsync($url, [
+                'verify' => false
+            ])->then(
+                function ($response) use (&$responses, $url, $startTime, &$times) {
+                    $responses[] = $response->getStatusCode();
+                    $endTime = time();
+                    $times[] = $endTime - $startTime;
+                },
+                function ($error) use ($url) {
+                    Log::info("{$error} in url: {$url}");
+                }
+            );
+        }
+
+
+        Utils::settle($promises)->wait();
+        $averageTime = array_sum($times) / count($times);
+        $this->websiteRepository->updateAverageResponseTime($url, round($averageTime));
+    }
+
+
     public function getAverageResponse(string $url): int
     {
+        $client = new Client();
+        $promises = [];
+        $responses = [];
+        $times = [];
 
+        for ($i = 1; $i <= 10; $i++) {
+            $startTime = time();
+            $promises[] = $client->getAsync($url, [
+                'verify' => false
+            ])->then(
+                function ($response) use (&$responses, $url, $startTime, &$times) {
+                    $responses[] = $response->getStatusCode();
+                    $endTime = time();
+                    $times[] = $endTime - $startTime;
+                },
+                function ($error) use ($url) {
+                    Log::info("{$error} in url: {$url}");
+                }
+            );
+        }
+
+
+        Utils::settle($promises)->wait();
+        $averageTime = array_sum($times) / count($times);
+        return round($averageTime);
     }
 }
