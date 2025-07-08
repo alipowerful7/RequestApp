@@ -1,9 +1,14 @@
 <?php
 
+use App\Models\Website;
+use App\Repositories\Website\WebsiteRepository;
+use App\Services\WebsiteService;
 use Illuminate\Console\Scheduling\Schedule;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
+use Illuminate\Support\Facades\Log;
+
 
 return Application::configure(basePath: dirname(__DIR__))
     ->withRouting(
@@ -15,12 +20,14 @@ return Application::configure(basePath: dirname(__DIR__))
     // Checks active sites and inactivates them if necessary
     ->withSchedule(function (Schedule $schedule) {
         $schedule->call(function () {
-            $websites = $this->websiteService->getAvailableWebsites();
+            $websiteService = new WebsiteService(new WebsiteRepository(new Website()));
+            $websites = $websiteService->getAvailableWebsites();
+            Log::info(dd($websites));
             foreach ($websites as $website) {
                 $url = $website->url;
-                $averageResponseTime = $this->websiteService->getAverageResponse($url);
+                $averageResponseTime = $websiteService->getAverageResponse($url);
                 if ($averageResponseTime > ($website->average_response_time + 5)) {
-                    $this->websiteService->updateIsActive($url, false);
+                    $websiteService->updateIsActive($url, false);
                 }
             }
         })->everyMinute();
@@ -28,12 +35,13 @@ return Application::configure(basePath: dirname(__DIR__))
     // Checks inactive sites and activates them if necessary
     ->withSchedule(function (Schedule $schedule) {
         $schedule->call(function () {
-            $websites = $this->websiteService->getUnAvailableWebsites();
+            $websiteService = new WebsiteService(new WebsiteRepository(new Website()));
+            $websites = $websiteService->getUnAvailableWebsites();
             foreach ($websites as $website) {
                 $url = $website->url;
-                $averageResponseTime = $this->websiteService->getAverageResponse($url);
-                if ($averageResponseTime + 5 < $website->average_response_time) {
-                    $this->websiteService->updateIsActive($url, true);
+                $averageResponseTime = $websiteService->getAverageResponse($url);
+                if ($averageResponseTime <= ($website->average_response_time + 5)) {
+                    $websiteService->updateIsActive($url, true);
                 }
             }
         })->everyMinute();
