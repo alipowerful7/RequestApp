@@ -84,6 +84,9 @@ class WebsiteService
 
         Utils::settle($promises)->wait();
         $averageTime = array_sum($times) / count($times);
+        if ($averageTime == 0) {
+            $averageTime = 1;
+        }
         $this->websiteRepository->updateAverageResponseTime($url, round($averageTime));
     }
 
@@ -113,6 +116,18 @@ class WebsiteService
 
 
         Utils::settle($promises)->wait();
+        if (is_null($responses)) {
+            return -1;
+        }
+        $statusCodesCount = 0;
+        foreach ($responses as $response) {
+            if ($response == 200) {
+                $statusCodesCount++;
+            }
+        }
+        if ($statusCodesCount < 5) {
+            return -1;
+        }
         $averageTime = array_sum($times) / count($times);
         return round($averageTime);
     }

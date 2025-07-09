@@ -7,7 +7,6 @@ use Illuminate\Console\Scheduling\Schedule;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
-use Illuminate\Support\Facades\Log;
 
 
 return Application::configure(basePath: dirname(__DIR__))
@@ -22,10 +21,13 @@ return Application::configure(basePath: dirname(__DIR__))
         $schedule->call(function () {
             $websiteService = new WebsiteService(new WebsiteRepository(new Website()));
             $websites = $websiteService->getAvailableWebsites();
-            Log::info(dd($websites));
             foreach ($websites as $website) {
                 $url = $website->url;
                 $averageResponseTime = $websiteService->getAverageResponse($url);
+                if ($averageResponseTime == -1) {
+                    $websiteService->updateIsActive($url, false);
+                    return;
+                }
                 if ($averageResponseTime > ($website->average_response_time + 5)) {
                     $websiteService->updateIsActive($url, false);
                 }
@@ -40,11 +42,25 @@ return Application::configure(basePath: dirname(__DIR__))
             foreach ($websites as $website) {
                 $url = $website->url;
                 $averageResponseTime = $websiteService->getAverageResponse($url);
+                if ($averageResponseTime == -1) {
+                    return;
+                }
                 if ($averageResponseTime <= ($website->average_response_time + 5)) {
                     $websiteService->updateIsActive($url, true);
                 }
             }
         })->everyMinute();
+    })
+    // Update Average Response Time
+    ->withSchedule(function (Schedule $schedule) {
+        $schedule->call(function () {
+            $websiteService = new WebsiteService(new WebsiteRepository(new Website()));
+            $websites = $websiteService->getAllWebsites();
+            foreach ($websites as $website) {
+                $url = $website->url;
+                $websiteService->setAverageResponse($url);
+            }
+        })->everyThirtyMinutes();
     })
     ->withMiddleware(function (Middleware $middleware): void {
         //
