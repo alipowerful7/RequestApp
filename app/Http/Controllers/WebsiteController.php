@@ -95,7 +95,7 @@ class WebsiteController extends Controller
             $url = $website->url;
 
             $promises[] = $client->getAsync($url, [
-                'verify' => false
+                'verify' => false,
             ])->then(
                 function ($response) use (&$responses, $url) {
                     $responses[$url] = json_decode($response->getBody());
