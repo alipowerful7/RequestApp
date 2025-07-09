@@ -60,7 +60,7 @@ return Application::configure(basePath: dirname(__DIR__))
                 $url = $website->url;
                 $websiteService->setAverageResponse($url);
             }
-        })->everyThirtyMinutes();
+        })->everyMinute();
     })
     ->withMiddleware(function (Middleware $middleware): void {
         //
