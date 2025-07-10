@@ -97,6 +97,7 @@ class WebsiteService
         $promises = [];
         $responses = [];
         $times = [];
+        $failCount = 0;
 
         for ($i = 1; $i <= 10; $i++) {
             $startTime = time();
@@ -108,7 +109,8 @@ class WebsiteService
                     $endTime = time();
                     $times[] = $endTime - $startTime;
                 },
-                function ($error) use ($url) {
+                function ($error) use ($url, &$failCount) {
+                    $failCount++;
                     Log::info("{$error} in url: {$url}");
                 }
             );
@@ -116,16 +118,11 @@ class WebsiteService
 
 
         Utils::settle($promises)->wait();
+        Log::info("ali {$url} fail is {$failCount}");
         if (is_null($responses)) {
             return -1;
         }
-        $statusCodesCount = 0;
-        foreach ($responses as $response) {
-            if ($response == 200) {
-                $statusCodesCount++;
-            }
-        }
-        if ($statusCodesCount < 5) {
+        if ($failCount >= 5) {
             return -1;
         }
         $averageTime = array_sum($times) / count($times);
