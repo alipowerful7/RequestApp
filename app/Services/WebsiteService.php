@@ -84,7 +84,7 @@ class WebsiteService
 
         Utils::settle($promises)->wait();
         $averageTime = array_sum($times) / count($times);
-        if ($averageTime == 0) {
+        if ($averageTime < 1) {
             $averageTime = 1;
         }
         $this->websiteRepository->updateAverageResponseTime($url, round($averageTime));
