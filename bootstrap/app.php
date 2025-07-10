@@ -26,9 +26,7 @@ return Application::configure(basePath: dirname(__DIR__))
                 $averageResponseTime = $websiteService->getAverageResponse($url);
                 if ($averageResponseTime == -1) {
                     $websiteService->updateIsActive($url, false);
-                    return;
-                }
-                if ($averageResponseTime > ($website->average_response_time + 5)) {
+                } else if ($averageResponseTime > ($website->average_response_time + 5)) {
                     $websiteService->updateIsActive($url, false);
                 }
             }
@@ -43,9 +41,8 @@ return Application::configure(basePath: dirname(__DIR__))
                 $url = $website->url;
                 $averageResponseTime = $websiteService->getAverageResponse($url);
                 if ($averageResponseTime == -1) {
-                    return;
-                }
-                if ($averageResponseTime <= ($website->average_response_time + 5)) {
+                    //
+                } else if ($averageResponseTime <= ($website->average_response_time + 5)) {
                     $websiteService->updateIsActive($url, true);
                 }
             }
