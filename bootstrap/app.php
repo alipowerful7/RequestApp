@@ -16,6 +16,18 @@ return Application::configure(basePath: dirname(__DIR__))
         commands: __DIR__ . '/../routes/console.php',
         health: '/up',
     )
+    // Update Average Response Time
+    ->withSchedule(function (Schedule $schedule) {
+        $schedule->call(function () {
+//            $websiteService = new WebsiteService(new WebsiteRepository(new Website()));
+            $websiteService = app()->make(WebsiteService::class);
+            $websites = $websiteService->getAllWebsites();
+            foreach ($websites as $website) {
+                $url = $website->url;
+                $websiteService->setAverageResponse($url);
+            }
+        })->everyMinute();
+    })
     // Active Website
     ->withSchedule(function (Schedule $schedule) {
         $schedule->call(function () {
@@ -47,18 +59,6 @@ return Application::configure(basePath: dirname(__DIR__))
                 } else if ($averageResponseTime <= ($website->average_response_time + 5)) {
                     $websiteService->updateIsActive($url, true);
                 }
-            }
-        })->everyMinute();
-    })
-    // Update Average Response Time
-    ->withSchedule(function (Schedule $schedule) {
-        $schedule->call(function () {
-//            $websiteService = new WebsiteService(new WebsiteRepository(new Website()));
-            $websiteService = app()->make(WebsiteService::class);
-            $websites = $websiteService->getAllWebsites();
-            foreach ($websites as $website) {
-                $url = $website->url;
-                $websiteService->setAverageResponse($url);
             }
         })->everyMinute();
     })
