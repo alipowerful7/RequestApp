@@ -16,7 +16,7 @@ return Application::configure(basePath: dirname(__DIR__))
         commands: __DIR__ . '/../routes/console.php',
         health: '/up',
     )
-    // Checks active sites and inactivates them if necessary
+    // Active Website
     ->withSchedule(function (Schedule $schedule) {
         $schedule->call(function () {
 //            $websiteService = new WebsiteService(new WebsiteRepository(new Website()));
@@ -33,7 +33,7 @@ return Application::configure(basePath: dirname(__DIR__))
             }
         })->everyMinute();
     })
-    // Checks inactive sites and activates them if necessary
+    // DeActive Website
     ->withSchedule(function (Schedule $schedule) {
         $schedule->call(function () {
 //            $websiteService = new WebsiteService(new WebsiteRepository(new Website()));
