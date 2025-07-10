@@ -84,12 +84,6 @@ class WebsiteController extends Controller
 
     public function sendRequest(): Response
     {
-        $this->websiteService->getAverageResponse("https://digikala.com");
-
-
-
-
-
         $client = new Client();
         $promises = [];
         $responses = [];
