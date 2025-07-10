@@ -19,7 +19,8 @@ return Application::configure(basePath: dirname(__DIR__))
     // Checks active sites and inactivates them if necessary
     ->withSchedule(function (Schedule $schedule) {
         $schedule->call(function () {
-            $websiteService = new WebsiteService(new WebsiteRepository(new Website()));
+//            $websiteService = new WebsiteService(new WebsiteRepository(new Website()));
+            $websiteService = app()->make(WebsiteService::class);
             $websites = $websiteService->getAvailableWebsites();
             foreach ($websites as $website) {
                 $url = $website->url;
@@ -35,7 +36,8 @@ return Application::configure(basePath: dirname(__DIR__))
     // Checks inactive sites and activates them if necessary
     ->withSchedule(function (Schedule $schedule) {
         $schedule->call(function () {
-            $websiteService = new WebsiteService(new WebsiteRepository(new Website()));
+//            $websiteService = new WebsiteService(new WebsiteRepository(new Website()));
+            $websiteService = app()->make(WebsiteService::class);
             $websites = $websiteService->getUnAvailableWebsites();
             foreach ($websites as $website) {
                 $url = $website->url;
@@ -51,7 +53,8 @@ return Application::configure(basePath: dirname(__DIR__))
     // Update Average Response Time
     ->withSchedule(function (Schedule $schedule) {
         $schedule->call(function () {
-            $websiteService = new WebsiteService(new WebsiteRepository(new Website()));
+//            $websiteService = new WebsiteService(new WebsiteRepository(new Website()));
+            $websiteService = app()->make(WebsiteService::class);
             $websites = $websiteService->getAllWebsites();
             foreach ($websites as $website) {
                 $url = $website->url;
