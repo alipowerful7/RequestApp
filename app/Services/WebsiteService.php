@@ -6,6 +6,7 @@ use App\Repositories\Website\WebsiteRepositoryInterface;
 use GuzzleHttp\Client;
 use GuzzleHttp\Promise\Utils;
 use Illuminate\Support\Collection;
+use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Log;
 
 class WebsiteService
@@ -83,11 +84,16 @@ class WebsiteService
 
 
         Utils::settle($promises)->wait();
-        $averageTime = array_sum($times) / count($times);
-        if ($averageTime < 1) {
-            $averageTime = 1;
+        if ($times == null) {
+            $this->websiteRepository->updateAverageResponseTime($url, 0);
+            $this->websiteRepository->updateIsActive($url, false);
+        } else {
+            $averageTime = array_sum($times) / count($times);
+            if ($averageTime < 1) {
+                $averageTime = 1;
+            }
+            $this->websiteRepository->updateAverageResponseTime($url, round($averageTime));
         }
-        $this->websiteRepository->updateAverageResponseTime($url, round($averageTime));
     }
 
 
@@ -119,10 +125,7 @@ class WebsiteService
 
         Utils::settle($promises)->wait();
         Log::info("ali {$url} fail is {$failCount}");
-        if (is_null($responses)) {
-            return -1;
-        }
-        if ($failCount >= 5) {
+        if ($failCount >= 5 || $responses == null) {
             return -1;
         }
         $averageTime = array_sum($times) / count($times);
