@@ -123,9 +123,9 @@ class WebsiteController extends Controller
             }
         });
 
-        $ali = [];
+        $datas = [];
         foreach ($responses as $response) {
-            $ali[] = $response->json();
+            $datas[] = $response->json();
         }
 
 
@@ -135,7 +135,7 @@ class WebsiteController extends Controller
         return response()->json([
             'success' => 'true',
             'message' => 'All Ok!',
-            'data' => $ali,
+            'data' => $datas,
             'config' => $configg,
         ], 200);
     }
