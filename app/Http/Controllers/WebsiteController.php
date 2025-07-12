@@ -4,10 +4,9 @@ namespace App\Http\Controllers;
 
 use App\Http\Requests\Website\PostWebsiteRequest;
 use App\Services\WebsiteService;
-use GuzzleHttp\Client;
-use GuzzleHttp\Promise\Utils;
+use Illuminate\Http\Client\Pool;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Facades\Http;
 use Symfony\Component\HttpFoundation\Response;
 
 class WebsiteController extends Controller
@@ -84,28 +83,28 @@ class WebsiteController extends Controller
 
     public function sendRequest(): Response
     {
-        $client = new Client();
-        $promises = [];
-        $responses = [];
+//        $client = new Client();
+//        $promises = [];
+//        $responses = [];
 
 
-        $websites = $this->websiteService->getAvailableWebsites();
-
-        foreach ($websites as $website) {
-            $url = $website->url;
-
-            $promises[] = $client->getAsync($url, [
-                'verify' => false,
-            ])->then(
-                function ($response) use (&$responses, $url) {
-                    $responses[$url] = json_decode($response->getBody());
-//                    $responses[$url] = $response->getStatusCode();
-                },
-                function ($error) use ($url) {
-                    Log::info("{$error} in url: {$url}");
-                }
-            );
-        }
+//        $websites = $this->websiteService->getAvailableWebsites();
+//
+//        foreach ($websites as $website) {
+//            $url = $website->url;
+//
+//            $promises[] = $client->getAsync($url, [
+//                'verify' => false,
+//            ])->then(
+//                function ($response) use (&$responses, $url) {
+//                    $responses[$url] = json_decode($response->getBody());
+////                    $responses[$url] = $response->getStatusCode();
+//                },
+//                function ($error) use ($url) {
+//                    Log::info("{$error} in url: {$url}");
+//                }
+//            );
+//        }
 
 
 //        for ($i = 1; $i <= 10; $i++) {
@@ -116,12 +115,25 @@ class WebsiteController extends Controller
 //            );
 //        }
 
-        Utils::settle($promises)->wait();
+
+        $responses = Http::pool(function (Pool $pool) {
+            for ($i = 1; $i <= 10; $i++) {
+                $pool->get("http://jsonplaceholder.typicode.com/posts/{$i}");
+            }
+        });
+
+        $ali = [];
+        foreach ($responses as $response) {
+            $ali[] = $response->json();
+        }
+
+
+//        Utils::settle($promises)->wait();
 
         return response()->json([
             'success' => 'true',
             'message' => 'All Ok!',
-            'data' => $responses,
+            'data' => $ali,
         ], 200);
     }
 }

@@ -12,7 +12,7 @@ return new class extends Migration {
     {
         Schema::create('websites', function (Blueprint $table) {
             $table->id();
-            $table->string('name', 255)->unique();
+            $table->string('name', 255);
             $table->string('url', 300)->unique();
             $table->integer('average_response_time')->nullable();
             $table->boolean('is_active')->default(true);
