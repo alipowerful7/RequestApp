@@ -6,6 +6,7 @@ use App\Http\Requests\Website\PostWebsiteRequest;
 use App\Services\WebsiteService;
 use Illuminate\Http\Client\Pool;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\Http;
 use Symfony\Component\HttpFoundation\Response;
 
@@ -130,10 +131,12 @@ class WebsiteController extends Controller
 
 //        Utils::settle($promises)->wait();
 
+        $configg = File::json('../config/websiteConfig.php');
         return response()->json([
             'success' => 'true',
             'message' => 'All Ok!',
             'data' => $ali,
+            'config' => $configg,
         ], 200);
     }
 }
