@@ -1,5 +1,6 @@
 <?php
 
+use App\Enums\CircuitBreaker;
 use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\Schema;
@@ -14,7 +15,7 @@ return new class extends Migration {
             $table->id();
             $table->string('name', 255);
             $table->string('url', 300)->unique();
-            $table->integer('circuit_breaker_status')->default(2);
+            $table->enum('circuit_breaker_status', CircuitBreaker::toArray())->default(2);
             $table->timestamps();
         });
     }
