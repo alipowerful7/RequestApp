@@ -10,8 +10,7 @@ class Website extends Model
     protected $fillable = [
         'name',
         'url',
-        'average_response_time',
-        'is_active',
+        'circuit_breaker_status',
         'created_at',
         'updated_at',
     ];

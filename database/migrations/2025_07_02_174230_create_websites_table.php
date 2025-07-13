@@ -14,8 +14,7 @@ return new class extends Migration {
             $table->id();
             $table->string('name', 255);
             $table->string('url', 300)->unique();
-            $table->integer('average_response_time')->nullable();
-            $table->boolean('is_active')->default(true);
+            $table->integer('circuit_breaker_status')->default(2);
             $table->timestamps();
         });
     }
