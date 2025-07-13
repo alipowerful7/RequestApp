@@ -15,7 +15,9 @@ return new class extends Migration {
             $table->id();
             $table->string('name', 255);
             $table->string('url', 300)->unique();
-            $table->enum('circuit_breaker_status', CircuitBreaker::toArray())->default(2);
+            $table->enum('circuit_breaker_status', CircuitBreaker::toArray())->default(CircuitBreaker::Close->value);
+            $table->unsignedBigInteger('circuit_breaker_open_time')->nullable();
+            $table->unsignedInteger('failure_count')->default(0);
             $table->timestamps();
         });
     }

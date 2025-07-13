@@ -1,6 +1,7 @@
 <?php namespace App\Repositories\Website;
 
 
+use App\Enums\CircuitBreaker;
 use App\Models\Website;
 use Illuminate\Support\Collection;
 
@@ -24,27 +25,9 @@ class WebsiteRepository implements WebsiteRepositoryInterface
         );
     }
 
-    public function getAvailableWebsites(): Collection
+    public function deleteWebsite(string $id): void
     {
-        return $this->websiteModel->where('is_active', true)->get();
-    }
-
-    public function deleteWebsite(string $id): bool
-    {
-        return $this->websiteModel->where('id', $id)->delete();
-    }
-
-    public function updateAverageResponseTime(string $url, int $averageResponseTime): void
-    {
-        $this->websiteModel->where('url', $url)->update([
-            'average_response_time' => $averageResponseTime,
-            'updated_at' => now(),
-        ]);
-    }
-
-    public function getUnAvailableWebsites(): Collection
-    {
-        return $this->websiteModel->where('is_active', false)->get();
+        $this->websiteModel->where('id', $id)->delete();
     }
 
     public function getAllWebsites(): Collection
@@ -52,11 +35,10 @@ class WebsiteRepository implements WebsiteRepositoryInterface
         return $this->websiteModel->get();
     }
 
-    public function updateIsActive(string $url, bool $status): void
+    public function updateCircuitBreakerStatus(string $id, CircuitBreaker $status): void
     {
-        $this->websiteModel->where('url', $url)->update([
-            'is_active' => $status,
-            'updated_at' => now(),
+        $this->websiteModel->where('id', $id)->update([
+            'circuit_breaker_status' => $status->value,
         ]);
     }
 }

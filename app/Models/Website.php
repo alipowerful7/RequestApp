@@ -11,6 +11,8 @@ class Website extends Model
         'name',
         'url',
         'circuit_breaker_status',
+        'circuit_breaker_open_time',
+        'failure_count',
         'created_at',
         'updated_at',
     ];

@@ -2,11 +2,14 @@
 
 namespace App\Http\Controllers;
 
+use App\Enums\CircuitBreaker;
 use App\Http\Requests\Website\PostWebsiteRequest;
 use App\Services\WebsiteService;
+use Exception;
 use Illuminate\Http\Client\Pool;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Http;
+use Illuminate\Support\Facades\Log;
 use Symfony\Component\HttpFoundation\Response;
 
 class WebsiteController extends Controller
@@ -35,7 +38,6 @@ class WebsiteController extends Controller
     public function store(PostWebsiteRequest $request): Response
     {
         $website = $this->websiteService->createWebsite($request->validated());
-        $this->websiteService->setAverageResponse($website['url']);
 
 
         return response()->json([
@@ -66,13 +68,7 @@ class WebsiteController extends Controller
      */
     public function destroy(string $id): Response
     {
-        $deleted = $this->websiteService->deleteWebsite($id);
-        if (!$deleted) {
-            return response()->json([
-                'success' => 'false',
-                'message' => 'Website not found or could not be deleted',
-            ], 404);
-        }
+        $this->websiteService->deleteWebsite($id);
 
         return response()->json([
             'success' => 'true',
@@ -84,22 +80,45 @@ class WebsiteController extends Controller
     public function sendRequest(): Response
     {
         $websiteConfig = config('websiteConfig');
-        $responses = Http::pool(function (Pool $pool) {
-            for ($i = 1; $i <= 100; $i++) {
-                $pool->get("http://jsonplaceholder.typicode.com/posts/{$i}");
-            }
-        });
+        $websites = $this->websiteService->getAllWebsites();
+        $data2 = [];
+        $count = 0;
+        $count2 = 0;
+        $responses = Http::timeout($websiteConfig['maximumResponseTimeSeconds'])
+            ->pool(function (Pool $pool) use ($websites, $websiteConfig) {
+                foreach ($websites as $website) {
+                    $url = $website->url;
+                    $circuitBreakerStatus = $website->circuit_breaker_status;
+                    if ($circuitBreakerStatus == CircuitBreaker::Close->value) {
+                        $pool->get($url)->then(
+                            function ($response) use (&$count) {
+                                $count++;
+                            },
+                            function ($error) use (&$count2) {
+                                $count2++;
+                            }
+                        );
+                    } else if ($circuitBreakerStatus == CircuitBreaker::Open->value) {
+                        if ((time() - $website->circuit_breaker_open_time) >= $websiteConfig['waitTimeForGoInHalfOpenSecond']) {
+                            $this->websiteService->updateCircuitBreakerStatus($website->id, CircuitBreaker::HalfOpen);
+                        }
+                    } else if ($circuitBreakerStatus == CircuitBreaker::HalfOpen->value) {
 
-        $datas = [];
-        foreach ($responses as $response) {
-            $datas[] = $response->json();
-        }
+                    }
+                }
+            });
+
+
+//        $data = [];
+//        foreach ($responses as $response) {
+//            $data[] = $response->getStatusCode();
+//        }
 
         return response()->json([
             'success' => 'true',
             'message' => 'All Ok!',
-            'data' => $datas,
-            'config' => $websiteConfig,
+            'fulFilled' => $count,
+            'rejected' => $count2,
         ], 200);
     }
 }
