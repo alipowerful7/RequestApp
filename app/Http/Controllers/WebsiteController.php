@@ -2,14 +2,10 @@
 
 namespace App\Http\Controllers;
 
-use App\Enums\CircuitBreaker;
 use App\Http\Requests\Website\PostWebsiteRequest;
 use App\Services\CustomPool;
 use App\Services\WebsiteService;
-use Illuminate\Http\Client\Pool;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Http;
-use Illuminate\Support\Facades\Log;
 use Symfony\Component\HttpFoundation\Response;
 
 class WebsiteController extends Controller
