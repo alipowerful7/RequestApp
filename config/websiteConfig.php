@@ -2,5 +2,5 @@
 return [
     'failureCount' => 5,
     'waitTimeForGoInHalfOpenSecond' => 20,
-    'maximumResponseTimeSeconds' => 20,
+    'maximumResponseTimeSeconds' => 10,
 ];

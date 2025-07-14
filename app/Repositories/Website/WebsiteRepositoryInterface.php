@@ -12,8 +12,14 @@ interface WebsiteRepositoryInterface
     public function getAllWebsites(): Collection;
 
 
-    public function deleteWebsite(string $id): void;
+    public function deleteWebsite(int $id): void;
 
 
-    public function updateCircuitBreakerStatus(string $id, CircuitBreaker $status): void;
+    public function updateCircuitBreakerStatus(int $id, CircuitBreaker $status): void;
+
+
+    public function updateFailureCount(int $id, int $failNumber): void;
+
+
+    public function updateCircuitBreakerOpenTime(int $id, ?int $time): void;
 }

@@ -4,8 +4,8 @@ namespace App\Http\Controllers;
 
 use App\Enums\CircuitBreaker;
 use App\Http\Requests\Website\PostWebsiteRequest;
+use App\Services\CustomPool;
 use App\Services\WebsiteService;
-use Exception;
 use Illuminate\Http\Client\Pool;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Http;
@@ -14,7 +14,7 @@ use Symfony\Component\HttpFoundation\Response;
 
 class WebsiteController extends Controller
 {
-    public function __construct(protected WebsiteService $websiteService)
+    public function __construct(protected WebsiteService $websiteService, protected CustomPool $customPool)
     {
     }
 
@@ -81,44 +81,12 @@ class WebsiteController extends Controller
     {
         $websiteConfig = config('websiteConfig');
         $websites = $this->websiteService->getAllWebsites();
-        $data2 = [];
-        $count = 0;
-        $count2 = 0;
-        $responses = Http::timeout($websiteConfig['maximumResponseTimeSeconds'])
-            ->pool(function (Pool $pool) use ($websites, $websiteConfig) {
-                foreach ($websites as $website) {
-                    $url = $website->url;
-                    $circuitBreakerStatus = $website->circuit_breaker_status;
-                    if ($circuitBreakerStatus == CircuitBreaker::Close->value) {
-                        $pool->get($url)->then(
-                            function ($response) use (&$count) {
-                                $count++;
-                            },
-                            function ($error) use (&$count2) {
-                                $count2++;
-                            }
-                        );
-                    } else if ($circuitBreakerStatus == CircuitBreaker::Open->value) {
-                        if ((time() - $website->circuit_breaker_open_time) >= $websiteConfig['waitTimeForGoInHalfOpenSecond']) {
-                            $this->websiteService->updateCircuitBreakerStatus($website->id, CircuitBreaker::HalfOpen);
-                        }
-                    } else if ($circuitBreakerStatus == CircuitBreaker::HalfOpen->value) {
-
-                    }
-                }
-            });
-
-
-//        $data = [];
-//        foreach ($responses as $response) {
-//            $data[] = $response->getStatusCode();
-//        }
+        $responses = $this->customPool->circuitBreaker($websites, $websiteConfig);
 
         return response()->json([
             'success' => 'true',
-            'message' => 'All Ok!',
-            'fulFilled' => $count,
-            'rejected' => $count2,
+            'message' => 'Ali Can Do This!',
+            'responses' => $responses,
         ], 200);
     }
 }

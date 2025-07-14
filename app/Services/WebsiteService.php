@@ -4,11 +4,7 @@ namespace App\Services;
 
 use App\Enums\CircuitBreaker;
 use App\Repositories\Website\WebsiteRepositoryInterface;
-use GuzzleHttp\Client;
-use GuzzleHttp\Promise\Utils;
 use Illuminate\Support\Collection;
-use Illuminate\Support\Facades\Http;
-use Illuminate\Support\Facades\Log;
 
 class WebsiteService
 {
@@ -45,5 +41,17 @@ class WebsiteService
     public function updateCircuitBreakerStatus(string $id, CircuitBreaker $status): void
     {
         $this->websiteRepository->updateCircuitBreakerStatus($id, $status);
+    }
+
+
+    public function updateFailureCount(int $id, int $failNumber): void
+    {
+        $this->websiteRepository->updateFailureCount($id, $failNumber);
+    }
+
+
+    public function updateCircuitBreakerOpenTime(int $id, ?int $time): void
+    {
+        $this->websiteRepository->updateCircuitBreakerOpenTime($id, $time);
     }
 }

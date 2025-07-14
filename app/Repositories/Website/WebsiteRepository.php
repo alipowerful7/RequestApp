@@ -25,7 +25,7 @@ class WebsiteRepository implements WebsiteRepositoryInterface
         );
     }
 
-    public function deleteWebsite(string $id): void
+    public function deleteWebsite(int $id): void
     {
         $this->websiteModel->where('id', $id)->delete();
     }
@@ -35,10 +35,24 @@ class WebsiteRepository implements WebsiteRepositoryInterface
         return $this->websiteModel->get();
     }
 
-    public function updateCircuitBreakerStatus(string $id, CircuitBreaker $status): void
+    public function updateCircuitBreakerStatus(int $id, CircuitBreaker $status): void
     {
         $this->websiteModel->where('id', $id)->update([
             'circuit_breaker_status' => $status->value,
+        ]);
+    }
+
+    public function updateFailureCount(int $id, int $failNumber): void
+    {
+        $this->websiteModel->where('id', $id)->update([
+            'failure_count' => $failNumber,
+        ]);
+    }
+
+    public function updateCircuitBreakerOpenTime(int $id, ?int $time): void
+    {
+        $this->websiteModel->where('id', $id)->update([
+            'circuit_breaker_open_time' => $time,
         ]);
     }
 }
