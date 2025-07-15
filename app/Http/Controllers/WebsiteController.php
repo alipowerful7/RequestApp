@@ -77,7 +77,7 @@ class WebsiteController extends Controller
     {
         $websiteConfig = config('websiteConfig');
         $websites = $this->websiteService->getAllWebsites();
-        $responses = $this->customPool->circuitBreaker($websites, $websiteConfig);
+        $responses = $this->customPool->circuitBreaker($websites);
 
         return response()->json([
             'success' => 'true',
