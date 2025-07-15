@@ -20,7 +20,18 @@ class CircuitBreaker
         $websiteConfig = config('websiteConfig');
         return Http::timeout($websiteConfig['maximumResponseTimeSeconds'] ?? 5)
             ->pool(function (Pool $pool) use ($callback) {
-                return $callback($pool);
+                $requests = $callback($pool);
+                foreach ($requests as $request) {
+                    $request->then(function ($response) {
+                        if ($response->successful()) {
+                            logger('✅ موفق');
+                        } else {
+                            logger('❌ شکست');
+                        }
+                    });
+                }
+
+                return $requests;
             });
     }
 }
