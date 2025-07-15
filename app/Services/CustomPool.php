@@ -12,14 +12,14 @@ class CustomPool
     /**
      * Create a new class instance.
      */
-    public function __construct(protected WebsiteService $websiteService, protected array $websiteConfig)
+    public function __construct(protected WebsiteService $websiteService)
     {
     }
 
 
     public function circuitBreaker(Collection $websites): array
     {
-        $websiteConfig = $this->websiteConfig;
+        $websiteConfig = config('websiteConfig');
         return Http::timeout($websiteConfig['maximumResponseTimeSeconds'])
             ->pool(function (Pool $pool) use ($websites, $websiteConfig) {
                 foreach ($websites as $website) {

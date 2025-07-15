@@ -3,14 +3,14 @@
 namespace App\Http\Controllers;
 
 use App\Http\Requests\Website\PostWebsiteRequest;
-use App\Services\CustomPool;
+use Facades\App\Services\CustomPool;
 use App\Services\WebsiteService;
 use Illuminate\Http\Request;
 use Symfony\Component\HttpFoundation\Response;
 
 class WebsiteController extends Controller
 {
-    public function __construct(protected WebsiteService $websiteService, protected CustomPool $customPool)
+    public function __construct(protected WebsiteService $websiteService)
     {
     }
 
@@ -75,9 +75,8 @@ class WebsiteController extends Controller
 
     public function sendRequest(): Response
     {
-        $websiteConfig = config('websiteConfig');
         $websites = $this->websiteService->getAllWebsites();
-        $responses = $this->customPool->circuitBreaker($websites);
+        $responses = CustomPool::circuitBreaker($websites);
 
         return response()->json([
             'success' => 'true',
