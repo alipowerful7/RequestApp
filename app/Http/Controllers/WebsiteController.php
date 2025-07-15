@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Facades\CircuitBreaker;
 use App\Http\Requests\Website\PostWebsiteRequest;
 use App\Services\WebsiteService;
+use Illuminate\Http\Client\Pool;
 use Illuminate\Http\Request;
 use Symfony\Component\HttpFoundation\Response;
 
@@ -78,12 +79,17 @@ class WebsiteController extends Controller
 //        $websites = $this->websiteService->getAllWebsites();
 //        $responses = CustomPool::circuitBreaker($websites);
 
-
-        $responses = CircuitBreaker::pool([
-            'htt',
-            'aaa',
-            'sigh',
+        $responses = CircuitBreaker::pool(fn(Pool $pool) => [
+            $pool->get('https://divar.ir'),
+            $pool->get('https://google.com'),
         ]);
+
+
+//        $responses = CircuitBreaker::pool([
+//            'htt',
+//            'aaa',
+//            'sigh',
+//        ]);
 
 
         return response()->json([

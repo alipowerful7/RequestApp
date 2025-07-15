@@ -2,6 +2,9 @@
 
 namespace App\Services;
 
+use Illuminate\Http\Client\Pool;
+use Illuminate\Support\Facades\Http;
+
 class CircuitBreaker
 {
     /**
@@ -12,9 +15,12 @@ class CircuitBreaker
     }
 
 
-    public function pool($websites): array
+    public function pool(callable $callback): array
     {
-        dd($websites);
         $websiteConfig = config('websiteConfig');
+        return Http::timeout($websiteConfig['maximumResponseTimeSeconds'] ?? 5)
+            ->pool(function (Pool $pool) use ($callback) {
+                return $callback($pool);
+            });
     }
 }
