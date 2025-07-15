@@ -2,8 +2,8 @@
 
 namespace App\Http\Controllers;
 
+use App\Facades\CircuitBreaker;
 use App\Http\Requests\Website\PostWebsiteRequest;
-use Facades\App\Services\CustomPool;
 use App\Services\WebsiteService;
 use Illuminate\Http\Request;
 use Symfony\Component\HttpFoundation\Response;
@@ -75,8 +75,16 @@ class WebsiteController extends Controller
 
     public function sendRequest(): Response
     {
-        $websites = $this->websiteService->getAllWebsites();
-        $responses = CustomPool::circuitBreaker($websites);
+//        $websites = $this->websiteService->getAllWebsites();
+//        $responses = CustomPool::circuitBreaker($websites);
+
+
+        $responses = CircuitBreaker::pool([
+            'htt',
+            'aaa',
+            'sigh',
+        ]);
+
 
         return response()->json([
             'success' => 'true',
