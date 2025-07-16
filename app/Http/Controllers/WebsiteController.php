@@ -80,7 +80,7 @@ class WebsiteController extends Controller
 //        $responses = CustomPool::circuitBreaker($websites);
 
         $responses = CircuitBreaker::pool(fn(Pool $pool) => [
-            $pool->get('https://divar.ir/sdfjksf'),
+            $pool->get('https://divar.ir/'),
             $pool->get('https://google.com/xcdgfgjfdh'),
         ]);
 

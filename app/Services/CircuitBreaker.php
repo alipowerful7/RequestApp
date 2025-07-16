@@ -19,15 +19,24 @@ class CircuitBreaker
     public function pool(callable $callback): array
     {
         $websiteConfig = config('websiteConfig');
+
         return Http::timeout($websiteConfig['maximumResponseTimeSeconds'])
             ->pool(function (Pool $pool) use ($callback) {
                 $requests = $callback($pool);
+
                 foreach ($requests as $request) {
                     $request->then(function ($response) {
+                        $url = optional($response->transferStats)->getEffectiveUri()?->__toString();
+
+                        if ($url === null) {
+                            Log::warning('URL not available in transferStats');
+                            return;
+                        }
+
                         if ($response->successful()) {
-                            Log::info('success');
+                            Log::info("Success: {$url}");
                         } else {
-                            Log::info('fail');
+                            Log::info("Failed: {$url}");
                         }
                     });
                 }
@@ -35,4 +44,5 @@ class CircuitBreaker
                 return $requests;
             });
     }
+
 }
