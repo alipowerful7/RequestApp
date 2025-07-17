@@ -16,22 +16,22 @@ class CircuitBreaker
     }
 
 
-    public function pool(callable $callback): array
+    public function pool(callable $callable): array
     {
         $websiteConfig = config('websiteConfig');
 
         return Http::timeout($websiteConfig['maximumResponseTimeSeconds'])
-            ->pool(function (Pool $pool) use ($callback) {
-                $requests = $callback($pool);
+            ->pool(function (Pool $pool) use ($callable) {
+                $requests = $callable($pool);
 
                 foreach ($requests as $request) {
                     $request->then(function ($response) {
                         $url = optional($response->transferStats)->getEffectiveUri()?->__toString();
 
                         if ($response->successful()) {
-                            Log::info("Success: {$url}");
+                            Log::info("success {$url}");
                         } else {
-                            Log::info("Failed: {$url}");
+                            Log::info("failed {$url}");
                         }
                     });
                 }

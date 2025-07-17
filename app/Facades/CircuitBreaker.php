@@ -5,7 +5,7 @@ namespace App\Facades;
 use Illuminate\Support\Facades\Facade;
 
 /**
- * @method static array pool(callable $callback)
+ * @method static array pool(callable $callable)
  */
 class CircuitBreaker extends Facade
 {
