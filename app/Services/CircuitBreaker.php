@@ -26,7 +26,7 @@ class CircuitBreaker
 
                 foreach ($requests as $request) {
                     $request->then(function ($response) {
-                        $url = optional($response->transferStats)->getEffectiveUri()?->__toString();
+                        $url = $response->transferStats->getEffectiveUri()?->__toString();
 
                         if ($response->successful()) {
                             Log::info("success {$url}");
@@ -35,8 +35,6 @@ class CircuitBreaker
                         }
                     });
                 }
-
-                return $requests;
             });
     }
 }
