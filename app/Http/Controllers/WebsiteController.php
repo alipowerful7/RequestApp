@@ -81,7 +81,7 @@ class WebsiteController extends Controller
 
         $responses = CircuitBreaker::pool(fn(Pool $pool) => [
             $pool->get('https://divar.ir/'),
-            $pool->get('https://google.com/xcdgfgjfdh'),
+            $pool->get('https://google.com/'),
         ]);
 
 

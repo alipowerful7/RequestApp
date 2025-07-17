@@ -2,9 +2,9 @@
 
 namespace App\Services;
 
+use Closure;
 use Illuminate\Http\Client\Pool;
 use Illuminate\Support\Facades\Http;
-use Illuminate\Support\Facades\Log;
 
 class CircuitBreaker
 {
@@ -22,17 +22,16 @@ class CircuitBreaker
 
         return Http::timeout($websiteConfig['maximumResponseTimeSeconds'])
             ->pool(function (Pool $pool) use ($callable) {
-                $requests = $callable($pool);
+                foreach ($callable($pool) as $item) {
+//                    dd($item);
+                    $closureMethod = Closure::bind(function ($hp) {
+                        return $hp->cancelFn[0]->handlers[0][0]->cancelFn[0]->handlers[0][1];
+                    }, null, get_class($item));
+                    $byClosure = $closureMethod($item);
+                    dd($byClosure);
 
-                foreach ($requests as $request) {
-                    $request->then(function ($response) {
-                        $url = $response->transferStats->getEffectiveUri()?->__toString();
-
-                        if ($response->successful()) {
-                            Log::info("success {$url}");
-                        } else {
-                            Log::info("failed {$url}");
-                        }
+                    $item->then(function ($response) {
+                        dd($response);
                     });
                 }
             });
