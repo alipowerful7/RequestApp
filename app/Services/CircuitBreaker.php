@@ -28,11 +28,6 @@ class CircuitBreaker
                     $request->then(function ($response) {
                         $url = optional($response->transferStats)->getEffectiveUri()?->__toString();
 
-                        if ($url === null) {
-                            Log::warning('URL not available in transferStats');
-                            return;
-                        }
-
                         if ($response->successful()) {
                             Log::info("Success: {$url}");
                         } else {
@@ -44,5 +39,4 @@ class CircuitBreaker
                 return $requests;
             });
     }
-
 }
