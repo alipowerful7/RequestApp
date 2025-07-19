@@ -76,21 +76,10 @@ class WebsiteController extends Controller
 
     public function sendRequest(): Response
     {
-//        $websites = $this->websiteService->getAllWebsites();
-//        $responses = CustomPool::circuitBreaker($websites);
-
         $responses = CircuitBreaker::pool(fn(Pool $pool) => [
             $pool->get('https://divar.ir/'),
             $pool->get('https://google.com/'),
         ]);
-
-
-//        $responses = CircuitBreaker::pool([
-//            'htt',
-//            'aaa',
-//            'sigh',
-//        ]);
-
 
         return response()->json([
             'success' => 'true',
