@@ -37,30 +37,39 @@ class CircuitBreaker
                     ]);
 
 
-                    if ($circuitBreaker == null || $circuitBreaker == \App\Enums\CircuitBreaker::Close->value) {
+                    if (
+                        $circuitBreaker === null ||
+                        $circuitBreaker === \App\Enums\CircuitBreaker::Close->value
+                    ) {
                         $item->then(function ($response) use ($url, $websiteConfig, &$promise) {
                             if (!$response->successful()) {
                                 $failureCount = Cache::get("$url:FailureCount");
                                 if ($failureCount != null) {
-                                    Cache::put("$url:FailureCount", $failureCount + 1, $websiteConfig['timeToRememberFailureSeconds']);
+                                    Cache::put("$url:FailureCount",
+                                        $failureCount + 1,
+                                        $websiteConfig['timeToRememberFailureSeconds']);
                                     if (Cache::get("$url:FailureCount") >= $websiteConfig['failureCount']) {
-                                        Cache::put("$url:CircuitBreaker", \App\Enums\CircuitBreaker::Open->value);
+                                        Cache::put("$url:CircuitBreaker",
+                                            \App\Enums\CircuitBreaker::Open->value);
                                         Cache::put("$url:CircuitBreakerTime", time());
                                         Cache::forget("$url:FailureCount");
                                     }
                                 } else {
-                                    Cache::put("$url:FailureCount", 1, $websiteConfig['timeToRememberFailureSeconds']);
+                                    Cache::put("$url:FailureCount",
+                                        1,
+                                        $websiteConfig['timeToRememberFailureSeconds']);
                                 }
                             } else {
                                 $promise[] = $response;
                             }
                         });
-                    } elseif ($circuitBreaker == \App\Enums\CircuitBreaker::Open->value) {
-                        if (time() - Cache::get("$url:CircuitBreakerTime") >= $websiteConfig['waitTimeForGoInHalfOpenSecond']) {
+                    } elseif ($circuitBreaker === \App\Enums\CircuitBreaker::Open->value) {
+                        if (time() - Cache::get("$url:CircuitBreakerTime") >=
+                            $websiteConfig['waitTimeForGoInHalfOpenSecond']) {
                             Cache::put("$url:CircuitBreaker", \App\Enums\CircuitBreaker::HalfOpen->value);
                             Cache::forget("$url:CircuitBreakerTime");
                         }
-                    } elseif ($circuitBreaker == \App\Enums\CircuitBreaker::HalfOpen->value) {
+                    } elseif ($circuitBreaker === \App\Enums\CircuitBreaker::HalfOpen->value) {
                         $item->then(function ($response) use ($url, &$websiteConfig) {
                             if ($response->successful()) {
                                 Cache::put("$url:CircuitBreaker", \App\Enums\CircuitBreaker::Close->value);
