@@ -10,14 +10,6 @@ use ReflectionFunction;
 
 class CircuitBreaker
 {
-    /**
-     * Create a new class instance.
-     */
-    public function __construct()
-    {
-    }
-
-
     public function pool(callable $callable): array
     {
         $websiteConfig = config('websiteConfig');
