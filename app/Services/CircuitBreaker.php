@@ -10,6 +10,10 @@ use ReflectionFunction;
 
 class CircuitBreaker
 {
+    public const circuitBreakerStatus = "CircuitBreaker";
+    public const failureCount = 'FailureCount';
+    public const circuitBreakerTime = 'CircuitBreakerTime';
+
     public function pool(callable $callable): array
     {
         $websiteConfig = config('websiteConfig');
@@ -20,12 +24,12 @@ class CircuitBreaker
             ->pool(function (Pool $pool) use ($callable, $websiteConfig, &$promise) {
                 foreach ($callable($pool) as $item) {
                     $url = $this->getUrl($item);
-                    $circuitBreaker = Cache::get("$url:CircuitBreaker");
+                    $circuitBreaker = Cache::get($url . ':' . self::circuitBreakerStatus);
                     dump([
                         'url' => $url,
-                        'circuitBreaker' => $circuitBreaker,
-                        'FailureCount' => Cache::get("$url:FailureCount"),
-                        'CircuitBreakerTime' => Cache::get("$url:CircuitBreakerTime")
+                        'CircuitBreaker' => $circuitBreaker,
+                        'FailureCount' => Cache::get($url . ':' . self::failureCount),
+                        'CircuitBreakerTime' => Cache::get($url . ':' . self::circuitBreakerTime)
                     ]);
 
 
@@ -35,19 +39,19 @@ class CircuitBreaker
                     ) {
                         $item->then(function ($response) use ($url, $websiteConfig, &$promise) {
                             if (!$response->successful()) {
-                                $failureCount = Cache::get("$url:FailureCount");
+                                $failureCount = Cache::get($url . ':' . self::failureCount);
                                 if ($failureCount != null) {
-                                    Cache::put("$url:FailureCount",
+                                    Cache::put($url . ':' . self::failureCount,
                                         $failureCount + 1,
                                         $websiteConfig['timeToRememberFailureSeconds']);
-                                    if (Cache::get("$url:FailureCount") >= $websiteConfig['failureCount']) {
-                                        Cache::put("$url:CircuitBreaker",
+                                    if (Cache::get($url . ':' . self::failureCount) >= $websiteConfig['failureCount']) {
+                                        Cache::put($url . ':' . self::circuitBreakerStatus,
                                             \App\Enums\CircuitBreaker::Open->value);
-                                        Cache::put("$url:CircuitBreakerTime", time());
-                                        Cache::forget("$url:FailureCount");
+                                        Cache::put($url . ':' . self::circuitBreakerTime, time());
+                                        Cache::forget($url . ':' . self::failureCount);
                                     }
                                 } else {
-                                    Cache::put("$url:FailureCount",
+                                    Cache::put($url . ':' . self::failureCount,
                                         1,
                                         $websiteConfig['timeToRememberFailureSeconds']);
                                 }
@@ -56,18 +60,18 @@ class CircuitBreaker
                             }
                         });
                     } elseif ($circuitBreaker === \App\Enums\CircuitBreaker::Open->value) {
-                        if (time() - Cache::get("$url:CircuitBreakerTime") >=
+                        if (time() - Cache::get($url . ':' . self::circuitBreakerTime) >=
                             $websiteConfig['waitTimeForGoInHalfOpenSecond']) {
-                            Cache::put("$url:CircuitBreaker", \App\Enums\CircuitBreaker::HalfOpen->value);
-                            Cache::forget("$url:CircuitBreakerTime");
+                            Cache::put($url . ':' . self::circuitBreakerStatus, \App\Enums\CircuitBreaker::HalfOpen->value);
+                            Cache::forget($url . ':' . self::circuitBreakerTime);
                         }
                     } elseif ($circuitBreaker === \App\Enums\CircuitBreaker::HalfOpen->value) {
                         $item->then(function ($response) use ($url, &$websiteConfig) {
                             if ($response->successful()) {
-                                Cache::put("$url:CircuitBreaker", \App\Enums\CircuitBreaker::Close->value);
+                                Cache::put($url . ':' . self::circuitBreakerStatus, \App\Enums\CircuitBreaker::Close->value);
                             } else {
-                                Cache::put("$url:CircuitBreaker", \App\Enums\CircuitBreaker::Open->value);
-                                Cache::put("$url:CircuitBreakerTime", time());
+                                Cache::put($url . ':' . self::circuitBreakerStatus, \App\Enums\CircuitBreaker::Open->value);
+                                Cache::put($url . ':' . self::circuitBreakerTime, time());
                             }
                         });
                     }
