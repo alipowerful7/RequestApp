@@ -40,7 +40,9 @@ class CircuitBreaker
                         $circuitBreaker === \App\Enums\CircuitBreaker::Close->value
                     ) {
                         $item->then(function ($response) use ($url, $websiteConfig, &$promise) {
-                            if ($response->successful() === false) {
+                            if ($response->successful()) {
+                                $promise[] = $response;
+                            } else {
                                 $failureCount = Cache::get($url . ':' . self::failureCount);
                                 if ($failureCount != null) {
                                     Cache::put($url . ':' . self::failureCount,
@@ -58,8 +60,6 @@ class CircuitBreaker
                                         1,
                                         $websiteConfig['timeToRememberFailureSeconds']);
                                 }
-                            } else {
-                                $promise[] = $response;
                             }
                         });
                     } elseif ($circuitBreaker === \App\Enums\CircuitBreaker::Open->value &&
